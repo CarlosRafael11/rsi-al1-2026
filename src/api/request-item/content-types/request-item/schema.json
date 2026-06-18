@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "request_items",
+  "info": {
+    "singularName": "request-item",
+    "pluralName": "request-items",
+    "displayName": "Item de Pedido"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "quantity": { "type": "integer", "required": true, "min": 1 },
+    "fulfilledQuantity": { "type": "integer", "required": true, "default": 0, "min": 0 },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product",
+      "inversedBy": "requestItems"
+    },
+    "request": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::request.request",
+      "inversedBy": "items"
+    }
+  }
+}

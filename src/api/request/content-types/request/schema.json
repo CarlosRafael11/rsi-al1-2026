@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "support_requests",
+  "info": {
+    "singularName": "request",
+    "pluralName": "requests",
+    "displayName": "Pedido de Apoio",
+    "description": "Pedidos de bens realizados para beneficiários"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "reference": { "type": "string", "required": true, "unique": true, "maxLength": 40 },
+    "beneficiaryName": { "type": "string", "required": true, "minLength": 2, "maxLength": 140 },
+    "beneficiaryContact": { "type": "string", "maxLength": 140 },
+    "requestedAt": { "type": "datetime", "required": true },
+    "priority": {
+      "type": "enumeration",
+      "required": true,
+      "default": "Normal",
+      "enum": ["Baixa", "Normal", "Alta", "Urgente"]
+    },
+    "requestStatus": {
+      "type": "enumeration",
+      "required": true,
+      "default": "Pendente",
+      "enum": ["Pendente", "Aprovado", "Em preparação", "Entregue", "Rejeitado"]
+    },
+    "deliveredAt": { "type": "datetime" },
+    "notes": { "type": "text", "maxLength": 2000 },
+    "createdByName": { "type": "string", "maxLength": 140 },
+    "items": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::request-item.request-item",
+      "mappedBy": "request"
+    },
+    "movements": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::stock-movement.stock-movement",
+      "mappedBy": "request"
+    }
+  }
+}

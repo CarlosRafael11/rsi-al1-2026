@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "products",
+  "info": {
+    "singularName": "product",
+    "pluralName": "products",
+    "displayName": "Produto",
+    "description": "Bens disponíveis no inventário da Cruz Vermelha"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true, "minLength": 2, "maxLength": 140 },
+    "sku": { "type": "string", "required": true, "unique": true, "maxLength": 50 },
+    "category": {
+      "type": "enumeration",
+      "required": true,
+      "enum": ["Alimentação", "Higiene", "Roupa", "Medicamentos", "Material Escolar", "Brinquedos", "Equipamento", "Outros"]
+    },
+    "unit": {
+      "type": "enumeration",
+      "required": true,
+      "default": "Unidade",
+      "enum": ["Unidade", "Caixa", "Pacote", "Quilograma", "Litro", "Par", "Conjunto"]
+    },
+    "quantity": { "type": "integer", "required": true, "default": 0, "min": 0 },
+    "minimumStock": { "type": "integer", "required": true, "default": 0, "min": 0 },
+    "location": { "type": "string", "required": true, "maxLength": 120 },
+    "condition": {
+      "type": "enumeration",
+      "required": true,
+      "default": "Novo",
+      "enum": ["Novo", "Bom", "Usado", "Danificado", "Expirado"]
+    },
+    "receivedDate": { "type": "date" },
+    "expireDate": { "type": "date" },
+    "donor": { "type": "string", "maxLength": 140 },
+    "barcode": { "type": "string", "unique": true, "maxLength": 80 },
+    "notes": { "type": "text", "maxLength": 2000 },
+    "active": { "type": "boolean", "required": true, "default": true },
+    "requestItems": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::request-item.request-item",
+      "mappedBy": "product"
+    },
+    "movements": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::stock-movement.stock-movement",
+      "mappedBy": "product"
+    }
+  }
+}

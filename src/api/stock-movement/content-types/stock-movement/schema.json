@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "stock_movements",
+  "info": {
+    "singularName": "stock-movement",
+    "pluralName": "stock-movements",
+    "displayName": "Movimento de Stock",
+    "description": "Histórico auditável de entradas e saídas do inventário"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "movementType": {
+      "type": "enumeration",
+      "required": true,
+      "enum": ["Entrada", "Saída", "Ajuste", "Devolução"]
+    },
+    "quantity": { "type": "integer", "required": true, "min": 1 },
+    "previousQuantity": { "type": "integer", "required": true, "min": 0 },
+    "newQuantity": { "type": "integer", "required": true, "min": 0 },
+    "reason": { "type": "string", "required": true, "maxLength": 300 },
+    "movementDate": { "type": "datetime", "required": true },
+    "performedById": { "type": "integer" },
+    "performedByName": { "type": "string", "maxLength": 140 },
+    "performedByEmail": { "type": "email" },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product",
+      "inversedBy": "movements"
+    },
+    "request": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::request.request",
+      "inversedBy": "movements"
+    }
+  }
+}

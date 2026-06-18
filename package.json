@@ -1,0 +1,43 @@
+{
+  "name": "inventario-cruz-vermelha-final",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema completo de gestão de inventário da Cruz Vermelha com autenticação e perfis de acesso",
+  "scripts": {
+    "build": "strapi build",
+    "console": "strapi console",
+    "deploy": "strapi deploy",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry"
+  },
+  "dependencies": {
+    "@strapi/plugin-cloud": "5.31.3",
+    "@strapi/plugin-users-permissions": "5.31.3",
+    "@strapi/strapi": "5.31.3",
+    "better-sqlite3": "12.4.1",
+    "dayjs": "^1.11.19",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "strapi-csv-import-export": "^0.0.6",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.0.0 <=24.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "378c23b4-36a8-403c-9bcc-6e62d6219c00",
+    "installId": "bc9bc5c43a343120ca3d9650eece9dcb216b86b88343d52a8d9c84ac0bb893c0"
+  }
+}

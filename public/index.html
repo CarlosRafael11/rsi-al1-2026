@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sistema de gestão de inventário da Cruz Vermelha" />
+  <title>Inventário | Cruz Vermelha</title>
+  <link rel="icon" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <main id="loginView" class="login-shell">
+    <section class="login-card">
+      <div class="login-brand">
+        <img src="/assets/cvp.png" alt="Cruz Vermelha Portuguesa" />
+        <div>
+          <p class="eyebrow">Plataforma interna</p>
+          <h1>Gestão de Inventário</h1>
+          <p>Controlo de bens, pedidos de apoio, movimentos de stock e perfis de acesso.</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="stack" autocomplete="on">
+        <label>
+          Email ou utilizador
+          <input id="loginIdentifier" name="identifier" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          Palavra-passe
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button id="loginButton" class="btn btn-primary btn-lg" type="submit">Entrar</button>
+        <p id="loginError" class="form-error hidden" role="alert"></p>
+      </form>
+
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/cvp.png" alt="Cruz Vermelha" />
+        <div>
+          <strong>Inventário</strong>
+          <small>Cruz Vermelha</small>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Navegação principal">
+        <button class="nav-item active" data-page="dashboard"><span>◫</span>Dashboard</button>
+        <button class="nav-item" data-page="products"><span>□</span>Produtos</button>
+        <button class="nav-item" data-page="requests"><span>☷</span>Pedidos de apoio</button>
+        <button class="nav-item" data-page="movements"><span>⇄</span>Movimentos</button>
+        <button class="nav-item manager-only" data-page="users"><span>♙</span>Utilizadores</button>
+        
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="userAvatar" class="avatar">U</div>
+          <div>
+            <strong id="sidebarUserName">Utilizador</strong>
+            <small id="sidebarUserRole">Perfil</small>
+          </div>
+        </div>
+        <button id="logoutButton" class="btn btn-ghost full-width" type="button">Terminar sessão</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button mobile-only" type="button" aria-label="Abrir menu">☰</button>
+        <div>
+          <p class="eyebrow" id="pageEyebrow">Visão geral</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <span id="currentDate" class="date-pill"></span>
+          <button id="refreshButton" class="icon-button" type="button" title="Atualizar">↻</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="page-dashboard" class="page active">
+          <div class="metric-grid">
+            <article class="metric-card"><span class="metric-icon">□</span><div><small>Produtos ativos</small><strong id="metricProducts">0</strong></div></article>
+            <article class="metric-card"><span class="metric-icon">▦</span><div><small>Total de unidades</small><strong id="metricUnits">0</strong></div></article>
+            <article class="metric-card warning"><span class="metric-icon">!</span><div><small>Stock baixo</small><strong id="metricLowStock">0</strong></div></article>
+            <article class="metric-card danger"><span class="metric-icon">×</span><div><small>Expirados</small><strong id="metricExpired">0</strong></div></article>
+            <article class="metric-card accent"><span class="metric-icon">☷</span><div><small>Pedidos pendentes</small><strong id="metricPending">0</strong></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel span-2">
+              <div class="panel-header"><div><p class="eyebrow">Distribuição</p><h3>Unidades por categoria</h3></div></div>
+              <div id="categoryChart" class="bar-chart empty-state">Sem dados para apresentar.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><p class="eyebrow">Pedidos</p><h3>Estado atual</h3></div></div>
+              <div id="requestStatusChart" class="status-chart empty-state">Sem pedidos registados.</div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-header"><div><p class="eyebrow">Atenção</p><h3>Stock baixo</h3></div><button class="link-button" data-go="products" data-stock="low">Ver todos</button></div>
+              <div id="lowStockList" class="compact-list empty-state">Sem alertas.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><p class="eyebrow">Validade</p><h3>Expirados / a expirar</h3></div><button class="link-button" data-go="products" data-stock="expiring">Ver todos</button></div>
+              <div id="expiryList" class="compact-list empty-state">Sem alertas.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><p class="eyebrow">Auditoria</p><h3>Movimentos recentes</h3></div><button class="link-button" data-go="movements">Ver todos</button></div>
+              <div id="recentMovementList" class="compact-list empty-state">Sem movimentos.</div>
+            </article>
+          </div>
+        </section>
+
+        <section id="page-products" class="page">
+          <div class="page-actions">
+            <div class="filters-row">
+              <input id="productSearch" type="search" placeholder="Pesquisar por nome, SKU, código ou doador…" />
+              <select id="productCategoryFilter"><option value="">Todas as categorias</option></select>
+              <select id="productStockFilter">
+                <option value="">Todos os estados</option>
+                <option value="low">Stock baixo</option>
+                <option value="normal">Stock normal</option>
+                <option value="expired">Expirados</option>
+                <option value="expiring">A expirar</option>
+              </select>
+              <button id="clearProductFilters" class="btn btn-secondary" type="button">Limpar</button>
+            </div>
+            <div class="button-row">
+              <button id="exportProductsButton" class="btn btn-secondary" type="button">Exportar CSV</button>
+              <button id="newProductButton" class="btn btn-primary editor-only" type="button">+ Novo produto</button>
+            </div>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>SKU</th><th>Produto</th><th>Categoria</th><th>Stock</th><th>Localização</th><th>Validade</th><th>Estado</th><th class="actions-column">Ações</th></tr></thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+            <div id="productsEmpty" class="empty-table hidden">Nenhum produto corresponde aos filtros.</div>
+            <div class="pagination"><span id="productsPageInfo"></span><div><button id="productsPrev" class="btn btn-secondary" type="button">Anterior</button><button id="productsNext" class="btn btn-secondary" type="button">Seguinte</button></div></div>
+          </article>
+        </section>
+
+        <section id="page-requests" class="page">
+          <div class="page-actions">
+            <div class="filters-row">
+              <input id="requestSearch" type="search" placeholder="Pesquisar referência ou beneficiário…" />
+              <select id="requestStatusFilter"><option value="">Todos os estados</option></select>
+              <select id="requestPriorityFilter"><option value="">Todas as prioridades</option></select>
+              <button id="clearRequestFilters" class="btn btn-secondary" type="button">Limpar</button>
+            </div>
+            <div class="button-row">
+              <button id="exportRequestsButton" class="btn btn-secondary" type="button">Exportar CSV</button>
+              <button id="newRequestButton" class="btn btn-primary editor-only" type="button">+ Novo pedido</button>
+            </div>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Referência</th><th>Beneficiário</th><th>Data</th><th>Prioridade</th><th>Itens</th><th>Estado</th><th class="actions-column">Ações</th></tr></thead>
+                <tbody id="requestsTableBody"></tbody>
+              </table>
+            </div>
+            <div id="requestsEmpty" class="empty-table hidden">Nenhum pedido corresponde aos filtros.</div>
+            <div class="pagination"><span id="requestsPageInfo"></span><div><button id="requestsPrev" class="btn btn-secondary" type="button">Anterior</button><button id="requestsNext" class="btn btn-secondary" type="button">Seguinte</button></div></div>
+          </article>
+        </section>
+
+        <section id="page-movements" class="page">
+          <div class="page-actions">
+            <div class="filters-row">
+              <input id="movementSearch" type="search" placeholder="Pesquisar motivo ou responsável…" />
+              <select id="movementTypeFilter"><option value="">Todos os movimentos</option><option>Entrada</option><option>Saída</option><option>Ajuste</option><option>Devolução</option></select>
+              <button id="clearMovementFilters" class="btn btn-secondary" type="button">Limpar</button>
+            </div>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Quantidade</th><th>Antes → Depois</th><th>Motivo</th><th>Responsável</th></tr></thead>
+                <tbody id="movementsTableBody"></tbody>
+              </table>
+            </div>
+            <div id="movementsEmpty" class="empty-table hidden">Ainda não existem movimentos.</div>
+            <div class="pagination"><span id="movementsPageInfo"></span><div><button id="movementsPrev" class="btn btn-secondary" type="button">Anterior</button><button id="movementsNext" class="btn btn-secondary" type="button">Seguinte</button></div></div>
+          </article>
+        </section>
+
+        <section id="page-users" class="page manager-only">
+          <div class="page-actions">
+            <div class="filters-row">
+              <input id="userSearch" type="search" placeholder="Pesquisar nome, utilizador ou email…" />
+              <select id="userRoleFilter"><option value="">Todos os perfis</option></select>
+              <button id="clearUserFilters" class="btn btn-secondary" type="button">Limpar</button>
+            </div>
+            <button id="newUserButton" class="btn btn-primary" type="button">+ Novo utilizador</button>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Utilizador</th><th>Email</th><th>Contacto</th><th>Perfil</th><th>Estado</th><th>Criado em</th><th class="actions-column">Ações</th></tr></thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <div id="usersEmpty" class="empty-table hidden">Nenhum utilizador encontrado.</div>
+            <div class="pagination"><span id="usersPageInfo"></span><div><button id="usersPrev" class="btn btn-secondary" type="button">Anterior</button><button id="usersNext" class="btn btn-secondary" type="button">Seguinte</button></div></div>
+          </article>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="productDialog" class="modal">
+    <form id="productForm" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">Inventário</p><h3 id="productDialogTitle">Novo produto</h3></div><button class="icon-button modal-close" type="button">×</button></div>
+      <input id="productId" type="hidden" />
+      <div class="form-grid">
+        <label class="span-2">Nome do produto<input id="productName" required maxlength="140" /></label>
+        <label>SKU / código interno<input id="productSku" maxlength="50" placeholder="Gerado automaticamente" /></label>
+        <label>Código de barras<input id="productBarcode" maxlength="80" /></label>
+        <label>Categoria<select id="productCategory" required></select></label>
+        <label>Unidade<select id="productUnit" required></select></label>
+        <label id="initialQuantityLabel">Quantidade inicial<input id="productQuantity" type="number" min="0" value="0" required /></label>
+        <label>Stock mínimo<input id="productMinimumStock" type="number" min="0" value="0" required /></label>
+        <label>Localização<input id="productLocation" required maxlength="120" placeholder="Ex.: Armazém A / Prateleira 3" /></label>
+        <label>Estado<select id="productCondition" required></select></label>
+        <label>Data de receção<input id="productReceivedDate" type="date" /></label>
+        <label>Data de validade<input id="productExpireDate" type="date" /></label>
+        <label class="span-2">Doador / origem<input id="productDonor" maxlength="140" /></label>
+        <label class="span-2">Notas<textarea id="productNotes" rows="3" maxlength="2000"></textarea></label>
+        <label id="productActiveLabel" class="checkbox-row hidden"><input id="productActive" type="checkbox" checked /> Produto ativo</label>
+      </div>
+      <p id="productFormError" class="form-error hidden"></p>
+      <div class="modal-actions"><button class="btn btn-secondary modal-close" type="button">Cancelar</button><button id="saveProductButton" class="btn btn-primary" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="stockDialog" class="modal small-modal">
+    <form id="stockForm" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">Movimento de stock</p><h3 id="stockDialogTitle">Ajustar stock</h3></div><button class="icon-button modal-close" type="button">×</button></div>
+      <input id="stockProductId" type="hidden" />
+      <p id="stockCurrentInfo" class="info-box"></p>
+      <div class="stack">
+        <label>Operação<select id="stockMode" required><option value="add">Adicionar unidades</option><option value="subtract">Retirar unidades</option><option value="set">Definir quantidade total</option></select></label>
+        <label>Quantidade<input id="stockQuantity" type="number" min="0" required /></label>
+        <label>Motivo<input id="stockReason" required maxlength="300" placeholder="Ex.: Donativo recebido, correção de contagem…" /></label>
+      </div>
+      <p id="stockFormError" class="form-error hidden"></p>
+      <div class="modal-actions"><button class="btn btn-secondary modal-close" type="button">Cancelar</button><button id="saveStockButton" class="btn btn-primary" type="submit">Registar movimento</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="requestDialog" class="modal wide-modal">
+    <form id="requestForm" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">Apoio humanitário</p><h3 id="requestDialogTitle">Novo pedido</h3></div><button class="icon-button modal-close" type="button">×</button></div>
+      <input id="requestId" type="hidden" />
+      <div class="form-grid">
+        <label>Beneficiário<input id="requestBeneficiaryName" required maxlength="140" /></label>
+        <label>Contacto<input id="requestBeneficiaryContact" maxlength="140" /></label>
+        <label>Data do pedido<input id="requestDate" type="datetime-local" required /></label>
+        <label>Prioridade<select id="requestPriority" required></select></label>
+        <label id="requestStatusLabel" class="hidden">Estado<select id="requestStatus"></select></label>
+        <label class="span-2">Notas<textarea id="requestNotes" rows="3" maxlength="2000"></textarea></label>
+      </div>
+
+      <div class="subsection-header"><div><h4>Produtos pedidos</h4><p>Adicione uma linha por produto.</p></div><button id="addRequestItemButton" class="btn btn-secondary" type="button">+ Adicionar produto</button></div>
+      <div id="requestItems" class="request-items"></div>
+      <p id="requestFormError" class="form-error hidden"></p>
+      <div class="modal-actions"><button class="btn btn-secondary modal-close" type="button">Cancelar</button><button id="saveRequestButton" class="btn btn-primary" type="submit">Guardar pedido</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="userDialog" class="modal">
+    <form id="userForm" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">Controlo de acessos</p><h3 id="userDialogTitle">Novo utilizador</h3></div><button class="icon-button modal-close" type="button">×</button></div>
+      <input id="userId" type="hidden" />
+      <div class="form-grid">
+        <label>Nome completo<input id="userFullName" required maxlength="140" /></label>
+        <label>Nome de utilizador<input id="username" required minlength="3" /></label>
+        <label>Email<input id="userEmail" type="email" required /></label>
+        <label>Contacto<input id="userPhone" maxlength="40" /></label>
+        <label>Perfil<select id="userRole" required></select></label>
+        <label>Palavra-passe<input id="userPassword" type="password" minlength="8" /></label>
+        <label id="userBlockedLabel" class="checkbox-row hidden"><input id="userBlocked" type="checkbox" /> Conta bloqueada</label>
+      </div>
+      <p class="field-hint" id="passwordHint">Mínimo de 8 caracteres.</p>
+      <p id="userFormError" class="form-error hidden"></p>
+      <div class="modal-actions"><button class="btn btn-secondary modal-close" type="button">Cancelar</button><button id="saveUserButton" class="btn btn-primary" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+build/
+dist/
+.cache/
+.tmp/
+.env
+.DS_Store
+*.log
+public/uploads/*
+!public/uploads/.gitkeep
